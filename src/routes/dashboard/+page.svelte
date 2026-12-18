@@ -1,6 +1,9 @@
 <script lang="ts">
+	import { applyAction, deserialize, enhance } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import BioPage from '#lib/components/bio/BioPage.svelte';
+	import BlockEditor from '#lib/components/editor/BlockEditor.svelte';
 	import BlockRow from '#lib/components/editor/BlockRow.svelte';
 	import Sidebar from '#lib/components/editor/Sidebar.svelte';
 	import StatStrip from '#lib/components/editor/StatStrip.svelte';
@@ -17,7 +20,7 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	const stats = [
 		// shortcut: placeholders until views, clicks and orders are tracked (step 7).
@@ -28,22 +31,21 @@
 	];
 
 	const name = $derived(data.profile.displayName ?? data.profile.username);
-	const newBlocks: { label: string; type: Block['type']; title: string; description?: string }[] =
-		$derived([
-			{ label: 'Product', type: 'product', title: 'New product' },
-			// The schema has no booking type, so a booking is a product for now.
-			{ label: 'Booking', type: 'product', title: 'New booking' },
-			{ label: 'WhatsApp', type: 'whatsapp', title: 'Message me', description: `Hi ${name},` },
-			{ label: 'Link', type: 'link', title: 'New link' }
-		]);
+	// The server's presets in the dashboard actions set each new block's type and starting text.
+	const newBlocks = [
+		{ preset: 'product', label: 'Product' },
+		{ preset: 'booking', label: 'Booking' },
+		{ preset: 'whatsapp', label: 'WhatsApp' },
+		{ preset: 'link', label: 'Link' }
+	];
 
 	const pageLink = $derived(`clink.to/${data.profile.username}`);
 
-	// shortcut: edits stay in the browser until saving is built (step 4).
-	// svelte-ignore state_referenced_locally
-	let blocks = $state.raw(data.blocks);
+	// Follows the saved blocks, and is overwritten while a block is being dragged.
+	let blocks = $derived(data.blocks);
 	// svelte-ignore state_referenced_locally
 	let selectedId = $state(data.blocks[0]?.id);
+	const selected = $derived(blocks.find((block) => block.id === selectedId));
 	let copied = $state(false);
 
 	const flipDurationMs = $derived(prefersReducedMotion.current ? 0 : 180);
@@ -52,27 +54,19 @@
 		blocks = event.detail.items;
 	}
 
-	function saveOrder(event: CustomEvent<DndEvent<Block>>) {
-		blocks = event.detail.items.map((block, position) => ({ ...block, position }));
-	}
-
-	function addBlock({ type, title, description }: (typeof newBlocks)[number]) {
-		const block: Block = {
-			id: crypto.randomUUID(),
-			profileId: data.profile.id,
-			type,
-			title,
-			description: description ?? null,
-			url: null,
-			price: null,
-			imageUrl: null,
-			position: blocks.length,
-			isActive: true,
-			isBestseller: false,
-			createdAt: new Date()
-		};
-		blocks = [...blocks, block];
-		selectedId = block.id;
+	async function saveOrder(event: CustomEvent<DndEvent<Block>>) {
+		blocks = event.detail.items;
+		const body = new FormData();
+		for (const block of blocks) body.append('id', block.id);
+		const response = await fetch('?/reorder', {
+			method: 'POST',
+			body,
+			headers: { 'x-sveltekit-action': 'true' }
+		});
+		const result = deserialize(await response.text());
+		// On failure this reloads the saved order, putting the dragged block back.
+		await invalidateAll();
+		await applyAction(result);
 	}
 
 	async function copyLink() {
@@ -130,19 +124,33 @@
 
 			<div class="mt-10 mb-4 flex flex-wrap items-center justify-between gap-3">
 				<h2 class="font-display text-xl font-semibold tracking-tight">Blocks</h2>
-				<div class="flex flex-wrap gap-2">
-					{#each newBlocks as newBlock (newBlock.label)}
+				<form
+					method="post"
+					action="?/create"
+					class="flex flex-wrap gap-2"
+					use:enhance={() =>
+						async ({ result, update }) => {
+							await update();
+							if (result.type === 'success') selectedId = result.data?.createdId as string;
+						}}
+				>
+					{#each newBlocks as { preset, label } (preset)}
 						<Button
+							type="submit"
+							name="preset"
+							value={preset}
 							variant="outline"
 							class="gap-1.5 px-3.5 text-sm"
-							aria-label="Add {newBlock.label}"
-							onclick={() => addBlock(newBlock)}
+							aria-label="Add {label}"
 						>
-							<Plus class="size-4" aria-hidden="true" />{newBlock.label}
+							<Plus class="size-4" aria-hidden="true" />{label}
 						</Button>
 					{/each}
-				</div>
+				</form>
 			</div>
+			{#if form?.error && !form.id}
+				<p role="alert" class="mb-4 text-sm text-[#B42318]">{form.error}</p>
+			{/if}
 
 			<Card class="overflow-hidden">
 				{#if blocks.length === 0}
@@ -186,6 +194,18 @@
 					{/each}
 				</ul>
 			</Card>
+
+			{#if selected}
+				<div class="mt-6">
+					{#key selected.id}
+						<BlockEditor
+							block={selected}
+							currency={data.profile.currency}
+							error={form?.id === selected.id ? form.error : undefined}
+						/>
+					{/key}
+				</div>
+			{/if}
 		</main>
 
 		<aside aria-label="Preview" class="bg-panel-soft px-5 py-8 xl:w-[380px] xl:shrink-0">
