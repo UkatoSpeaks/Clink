@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
 	z
 		.string()
 		.trim()
 		.max(max, `Keep it under ${max} characters.`)
 		.transform((value) => value || null);
 
-const optionalUrl = z
+export const optionalUrl = z
 	.string()
 	.trim()
 	.transform((value) => value || null)
