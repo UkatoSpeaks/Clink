@@ -87,6 +87,9 @@
 			{@render hint('note', 'Size, colour, delivery address…')}
 		</label>
 
+		{#if form?.field === 'form'}
+			<p role="alert" class="text-sm text-[#B42318]">{form.error}</p>
+		{/if}
 		<Button type="submit" class="mt-2 min-h-13">Continue to pay {price}</Button>
 		<p class="text-center text-[13px] text-muted">
 			You'll pay {data.name} directly with any UPI app.
