@@ -18,6 +18,7 @@ import { authUsers } from 'drizzle-orm/supabase';
 
 export const blockType = pgEnum('block_type', ['link', 'product', 'upi_pay', 'whatsapp', 'text']);
 export const eventType = pgEnum('event_type', ['view', 'click']);
+export const orderStatus = pgEnum('order_status', ['pending', 'paid', 'cancelled']);
 
 export const profiles = pgTable(
 	'profiles',
@@ -86,4 +87,30 @@ export const events = pgTable(
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [index('events_profile_id_created_at_idx').on(t.profileId, t.createdAt)]
+).enableRLS();
+
+// Buyers pay the creator's UPI ID directly, so Clink can't see the payment: an order stays
+// pending until the creator checks their bank app and marks it paid.
+export const orders = pgTable(
+	'orders',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		profileId: uuid('profile_id')
+			.notNull()
+			.references(() => profiles.id, { onDelete: 'cascade' }),
+		// Deleting a product keeps its orders; the title and amount below are copied at checkout.
+		blockId: uuid('block_id').references(() => blocks.id, { onDelete: 'set null' }),
+		productTitle: text('product_title').notNull(),
+		/** In the minor unit of `currency`, such as paise. */
+		amount: integer('amount').notNull(),
+		currency: text('currency').notNull(),
+		buyerName: text('buyer_name').notNull(),
+		/** Normalised as +91XXXXXXXXXX. */
+		buyerPhone: text('buyer_phone').notNull(),
+		note: text('note'),
+		status: orderStatus('status').notNull().default('pending'),
+		paidAt: timestamp('paid_at', { withTimezone: true }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [index('orders_profile_id_created_at_idx').on(t.profileId, t.createdAt)]
 ).enableRLS();

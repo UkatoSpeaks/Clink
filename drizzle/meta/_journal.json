@@ -8,6 +8,13 @@
       "when": 1797544481856,
       "tag": "0000_slim_mongoose",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797592654289,
+      "tag": "0001_orders",
+      "breakpoints": true
     }
   ]
 }
