@@ -1,6 +1,6 @@
 import type { Block, Profile } from '#lib/types/index.ts';
 
-// Static stand-in for the database. Delete this file once the pages load real profiles.
+// Example profile shown on the landing page. It is not a real public page.
 
 const createdAt = new Date('2026-11-02T09:00:00Z');
 

@@ -74,7 +74,7 @@
 						message={block.description ?? ''}
 						label={block.title ?? 'Ask on WhatsApp'}
 					/>
-				{:else if block.type === 'link'}
+				{:else if block.type === 'link' && block.url}
 					<LinkRow title={block.title} url={block.url} />
 				{/if}
 			</div>
