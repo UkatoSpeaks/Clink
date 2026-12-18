@@ -1,0 +1,292 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+@font-face { font-family: 'MG'; src: url('/Users/anuragchaudhary/Projects/clink/node_modules/@fontsource-variable/martian-grotesk/files/martian-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'MM'; src: url('/Users/anuragchaudhary/Projects/clink/static/fonts/martian-mono-100-800-normal-latin-136b23ee.woff2') format('woff2'); font-weight: 100 800; }
+:root { --counter:#e8e2d4; --paper:#fffdf7; --thermal:#1c1b19; --faded:#5f5a50; --stamp:#c3261b; --ink:#0e0e0e; --wa:#15803d; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1600px; height: 900px; overflow: hidden; background: var(--thermal); font-family: 'MG', sans-serif; color: var(--paper); }
+.abs { position: absolute; }
+#stage { position: relative; width: 1600px; height: 900px; overflow: hidden; }
+
+/* captions */
+#cap { left: 120px; top: 250px; width: 560px; }
+.word { position: absolute; left: 0; top: 0; font-weight: 900; font-size: 168px; line-height: .9; letter-spacing: -0.03em; }
+.word span { color: var(--stamp); }
+.line { position: absolute; left: 4px; top: 190px; width: 480px; font-size: 26px; line-height: 1.45; color: rgba(255,253,247,.7); }
+#steps { left: 124px; bottom: 96px; display: flex; gap: 28px; font-family: 'MM'; font-size: 15px; letter-spacing: .12em; }
+#steps div { color: rgba(255,253,247,.35); }
+#steps div.on { color: var(--paper); }
+#steps i { display:block; height: 3px; margin-top: 10px; background: rgba(255,253,247,.15); width: 92px; position: relative; overflow: hidden; }
+#steps i b { position:absolute; inset:0; background: var(--stamp); transform-origin: left; }
+#brand { left: 124px; top: 84px; font-weight: 900; font-size: 34px; letter-spacing: -0.03em; }
+#brand span { color: var(--stamp); }
+
+/* phone */
+#phone { left: 840px; top: 70px; width: 372px; height: 760px; border-radius: 56px; background: #0b0b0a; padding: 12px; box-shadow: 0 40px 80px rgba(0,0,0,.45), inset 0 0 0 2px #2c2b28; }
+#screen { position: relative; width: 100%; height: 100%; border-radius: 45px; overflow: hidden; background: var(--paper); color: var(--ink); }
+.notch { position:absolute; left: 50%; top: 10px; width: 104px; height: 30px; margin-left: -52px; border-radius: 20px; background: #0b0b0a; z-index: 20; }
+.view { position: absolute; inset: 0; padding: 54px 18px 18px; }
+
+/* social view */
+#social .top { display:flex; align-items:center; gap:10px; font-size: 15px; font-weight: 700; }
+.av { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--paper); display:grid; place-items:center; font-weight: 800; font-size: 15px; flex: none; }
+#social .post { margin-top: 12px; width: 100%; aspect-ratio: 1; border-radius: 14px; overflow:hidden; }
+#social .post img { width: 100%; height: 100%; object-fit: cover; }
+#social .acts { display:flex; gap:16px; margin-top: 12px; }
+#social .acts i { width: 24px; height: 22px; border: 2.5px solid var(--ink); border-radius: 7px; display:block; }
+#social .cap { margin-top: 10px; font-size: 15px; line-height: 1.45; }
+#social .cap b { font-weight: 800; }
+#social .cap u { text-decoration: none; color: #2a5bd7; font-weight: 700; }
+#bio { left: 0; right: 0; bottom: 0; background: #fff; border-radius: 26px 26px 0 0; padding: 22px 22px 34px; box-shadow: 0 -12px 40px rgba(0,0,0,.18); }
+#bio .h { display:flex; gap: 14px; align-items:center; }
+#bio .h .av { width: 64px; height: 64px; font-size: 22px; }
+#bio .n { font-weight: 800; font-size: 19px; }
+#bio .d { color: var(--faded); font-size: 14px; margin-top: 2px; }
+#bio .lk { margin-top: 16px; display:inline-flex; align-items:center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: #eef2fd; color: #2a5bd7; font-weight: 800; font-size: 16px; }
+
+/* clink page */
+#page { background: #f6f4ef; text-align: center; }
+#page .av { width: 74px; height: 74px; font-size: 24px; margin: 6px auto 0; }
+#page .n { font-weight: 800; font-size: 23px; margin-top: 12px; letter-spacing: -0.02em; }
+#page .d { color: var(--faded); font-size: 14px; margin-top: 4px; }
+.card { background: #fff; border-radius: 20px; margin-top: 16px; text-align: left; overflow: hidden; border: 1px solid #e4e0d6; }
+.card img { width: 100%; height: 150px; object-fit: cover; display:block; }
+.card .b { padding: 14px 16px 16px; }
+.row { display:flex; justify-content: space-between; font-weight: 800; font-size: 17px; }
+.card .s { color: var(--faded); font-size: 13px; margin-top: 3px; }
+.buy { margin-top: 12px; height: 46px; border-radius: 99px; background: var(--ink); color: #fff; display:grid; place-items:center; font-weight: 700; font-size: 16px; }
+.mini { display:flex; align-items:center; gap: 12px; padding: 10px; }
+.mini img { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; }
+.mini .t { flex: 1; font-weight: 800; font-size: 15px; }
+.mini .t small { display:block; font-weight: 500; color: var(--faded); font-size: 12px; margin-top: 2px; }
+.wa { margin-top: 12px; height: 50px; border-radius: 99px; background: var(--wa); color: #fff; display:grid; place-items:center; font-weight: 700; font-size: 16px; }
+
+/* checkout sheet */
+#dim { inset: 0; background: rgba(14,14,14,.45); z-index: 8; }
+#sheet { left: 0; right: 0; bottom: 0; background: #fff; border-radius: 26px 26px 0 0; padding: 14px 20px 30px; z-index: 9; }
+#sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: #d8d3c8; margin: 0 auto 16px; }
+#sheet .title { font-family: 'MM'; font-size: 12px; letter-spacing: .14em; color: var(--faded); }
+#sheet .item { display:flex; gap: 12px; align-items:center; margin-top: 12px; padding-bottom: 16px; border-bottom: 1px dashed #cfc9bc; }
+#sheet .item img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+#sheet .item .t { flex: 1; font-weight: 800; font-size: 16px; }
+#sheet .item .t small { display:block; font-weight: 500; font-size: 12px; color: var(--faded); }
+.opt { display:flex; align-items:center; justify-content: space-between; margin-top: 10px; height: 52px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #e4e0d6; font-weight: 700; font-size: 15px; }
+.opt .r { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #cfc9bc; position: relative; }
+.opt .r b { position: absolute; inset: 3px; border-radius: 50%; background: var(--ink); }
+.pay { position: relative; margin-top: 16px; height: 54px; border-radius: 99px; background: var(--ink); color: #fff; display:grid; place-items:center; font-weight: 700; font-size: 17px; overflow: hidden; }
+.pay .ok { position:absolute; inset: 0; background: var(--wa); display:grid; place-items:center; }
+
+/* toast */
+#toast { left: 12px; right: 12px; top: 48px; background: rgba(28,27,25,.96); color: var(--paper); border-radius: 20px; padding: 14px 16px; display:flex; gap: 12px; align-items:center; z-index: 30; }
+#toast .ic { width: 38px; height: 38px; border-radius: 10px; background: var(--stamp); display:grid; place-items:center; font-weight: 900; font-size: 20px; }
+#toast .t { font-size: 13px; line-height: 1.35; }
+#toast .t b { display:block; font-size: 14px; }
+
+/* receipt */
+#rwrap { left: 1180px; top: 150px; width: 270px; height: 620px; overflow: hidden; }
+#receipt { width: 270px; background: var(--paper); color: var(--thermal); font-family: 'MM'; font-size: 13px; line-height: 1.7; padding: 26px 22px 40px;
+  clip-path: polygon(0 0,100% 0,100% calc(100% - 10px),94% 100%,88% calc(100% - 10px),82% 100%,76% calc(100% - 10px),70% 100%,64% calc(100% - 10px),58% 100%,52% calc(100% - 10px),46% 100%,40% calc(100% - 10px),34% 100%,28% calc(100% - 10px),22% 100%,16% calc(100% - 10px),10% 100%,4% calc(100% - 10px),0 100%); }
+#receipt .lg { text-align:center; font-family: 'MG'; font-weight: 900; font-size: 30px; letter-spacing: -0.03em; }
+#receipt .lg span { color: var(--stamp); }
+#receipt .c { text-align: center; color: var(--faded); }
+#receipt .sp { display:flex; justify-content: space-between; }
+#receipt .rule { border-top: 1px dashed rgba(28,27,25,.4); margin: 10px 0; }
+#receipt .tot { font-size: 24px; font-weight: 600; }
+#stamp { left: 1222px; top: 470px; padding: 4px 16px; border: 5px solid var(--stamp); color: var(--stamp); font-weight: 900; font-size: 46px; letter-spacing: .04em; border-radius: 10px; transform-origin: center; }
+
+/* finger */
+#tap { width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(195,38,27,.28); border: 3px solid rgba(195,38,27,.9); z-index: 50; }
+#ripple { width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 3px solid var(--stamp); z-index: 49; }
+#fade { inset: 0; background: var(--thermal); z-index: 100; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="brand" class="abs">clink<span>.</span></div>
+  <div id="cap" class="abs">
+    <div class="word" data-w="0">Post<span>.</span></div>
+    <div class="word" data-w="1">Tap<span>.</span></div>
+    <div class="word" data-w="2">Pay<span>.</span></div>
+    <div class="word" data-w="3">Paid<span>.</span></div>
+    <div class="line" data-w="0">You share a post. clink.to/maya sits in your bio.</div>
+    <div class="line" data-w="1">A follower opens your page and taps a product. No account, no app.</div>
+    <div class="line" data-w="2">Card, PayPal or UPI, in their currency. Two taps from your post.</div>
+    <div class="line" data-w="3">The order lands with you, and the money lands in your account.</div>
+  </div>
+  <div id="steps" class="abs">
+    <div data-s="0">01 POST<i><b></b></i></div>
+    <div data-s="1">02 TAP<i><b></b></i></div>
+    <div data-s="2">03 PAY<i><b></b></i></div>
+    <div data-s="3">04 PAID<i><b></b></i></div>
+  </div>
+
+  <div id="rwrap" class="abs"><div id="receipt">
+    <div class="lg">clink<span>.</span></div>
+    <div class="c">clink.to/maya · Maya Kerr</div>
+    <div class="rule"></div>
+    <div class="sp"><span>ORDER 0419</span><span>10:42</span></div>
+    <div class="rule"></div>
+    <div class="sp"><span>Lightroom presets</span><span>18.00</span></div>
+    <div class="rule"></div>
+    <div class="sp"><span>PAID BY</span><span>UPI</span></div>
+    <div class="sp" style="margin-top:8px;align-items:baseline"><span style="font-family:MG;font-weight:800">TOTAL USD</span><span class="tot">$18.00</span></div>
+    <div class="c" style="margin-top:18px;letter-spacing:.25em">2 TAPS · 0 APPS</div>
+  </div></div>
+  <div id="stamp" class="abs">PAID</div>
+
+  <div id="phone" class="abs"><div id="screen">
+    <div class="notch"></div>
+
+    <div id="social" class="view">
+      <div class="top"><div class="av">MK</div><div>maya.kerr<div style="font-weight:500;color:#5f5a50;font-size:12px">Lisbon</div></div></div>
+      <div class="post"><img src="/Users/anuragchaudhary/Projects/clink/static/mock/presets.svg" /></div>
+      <div class="acts"><i></i><i></i><i></i></div>
+      <div class="cap"><b>maya.kerr</b> My Lightroom presets are finally out. Twelve looks I use on every roll. <u>Link in bio.</u></div>
+      <div id="bio" class="abs">
+        <div class="h"><div class="av">MK</div><div><div class="n">Maya Kerr</div><div class="d">Film photographer · Lisbon</div></div></div>
+        <div class="lk" id="biolink">🔗 clink.to/maya</div>
+      </div>
+    </div>
+
+    <div id="page" class="view">
+      <div class="av">MK</div>
+      <div class="n">Maya Kerr</div>
+      <div class="d">Film photographer · Lisbon</div>
+      <div class="card" data-c="0">
+        <img src="/Users/anuragchaudhary/Projects/clink/static/mock/presets.svg" />
+        <div class="b"><div class="row"><span>Lightroom preset pack</span><span>$18</span></div>
+          <div class="s">12 presets, instant download</div>
+          <div class="buy" id="buy">Buy now</div></div>
+      </div>
+      <div class="card mini" data-c="1"><img src="/Users/anuragchaudhary/Projects/clink/static/mock/critique.svg" /><div class="t">Photo critique call<small>30 min on video</small></div><b>$40</b></div>
+      <div class="wa" data-c="2">Ask on WhatsApp</div>
+
+      <div id="dim" class="abs"></div>
+      <div id="sheet" class="abs">
+        <div class="grab"></div>
+        <div class="title">CHECKOUT</div>
+        <div class="item"><img src="/Users/anuragchaudhary/Projects/clink/static/mock/presets.svg" /><div class="t">Lightroom preset pack<small>Instant download</small></div><b>$18.00</b></div>
+        <div class="opt" id="o-upi">UPI<span class="r"><b id="o-dot"></b></span></div>
+        <div class="opt">Card · Apple Pay<span class="r"></span></div>
+        <div class="opt">PayPal<span class="r"></span></div>
+        <div class="pay" id="pay">Pay $18.00<div class="ok" id="ok">✓ Paid</div></div>
+      </div>
+    </div>
+
+    <div id="toast" class="abs"><div class="ic">$</div><div class="t"><b>New order · $18.00</b>Lightroom preset pack, paid by UPI</div></div>
+  </div></div>
+
+  <div id="ripple" class="abs"></div>
+  <div id="tap" class="abs"></div>
+  <div id="fade" class="abs"></div>
+</div>
+
+<script>
+const DUR = 18;
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+const inout = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const p = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const S = [0, 4.5, 9, 13.5, 18]; // scene starts
+const set = (el, o) => Object.assign(el.style, o);
+
+// taps: [time, x, y] in stage coords; finger glides in before each
+const taps = [[3.6, '#biolink'], [7.9, '#buy'], [10.7, '#o-upi'], [12.2, '#pay']];
+const center = (sel) => { const r = $(sel).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+function render(t) {
+  const scene = t < S[1] ? 0 : t < S[2] ? 1 : t < S[3] ? 2 : 3;
+
+  // captions: crossfade + rise
+  $$('#cap [data-w]').forEach((el) => {
+    const i = +el.dataset.w;
+    const k = ease(p(t, S[i] + .1, S[i] + .7)) * (1 - ease(p(t, S[i + 1] - .45, S[i + 1] - .05)));
+    const last = i === 3 ? ease(p(t, S[3] + .1, S[3] + .7)) * (1 - p(t, 17.4, 17.9)) : k;
+    const v = i === 3 ? last : k;
+    set(el, { opacity: v, transform: `translateY(${(1 - v) * 24}px)` });
+  });
+  $$('#steps [data-s]').forEach((el) => {
+    const i = +el.dataset.s;
+    el.classList.toggle('on', i <= scene);
+    el.querySelector('b').style.transform = `scaleX(${p(t, S[i], S[i + 1])})`;
+  });
+
+  // phone + scene 4 shift
+  const shift = inout(p(t, 13.4, 14.2));
+  set($('#phone'), { transform: `translateX(${-150 * shift}px)` });
+
+  // social view, bio sheet
+  const bio = ease(p(t, 2.2, 2.8));
+  set($('#bio'), { transform: `translateY(${(1 - bio) * 110}%)` });
+  const toPage = inout(p(t, 4.0, 4.6));
+  set($('#social'), { transform: `translateX(${-30 * toPage}%)`, opacity: 1 - toPage });
+  set($('#page'), { transform: `translateX(${100 * (1 - toPage)}%)` });
+  set($('#biolink'), { transform: `scale(${1 - .06 * bump(t, 3.6)})` });
+
+  // page cards stagger
+  $$('#page [data-c]').forEach((el) => {
+    const k = ease(p(t, 4.6 + +el.dataset.c * .18, 5.2 + +el.dataset.c * .18));
+    set(el, { opacity: k, transform: `translateY(${(1 - k) * 30}px)` });
+  });
+  set($('#buy'), { transform: `scale(${1 - .06 * bump(t, 7.9)})` });
+
+  // checkout sheet
+  const sh = ease(p(t, 8.2, 8.8)) * (1 - inout(p(t, 13.0, 13.5)));
+  set($('#sheet'), { transform: `translateY(${(1 - sh) * 105}%)` });
+  set($('#dim'), { opacity: sh });
+  const sel = ease(p(t, 10.7, 10.95));
+  set($('#o-dot'), { transform: `scale(${sel})` });
+  set($('#o-upi'), { borderColor: sel > .5 ? '#0e0e0e' : '#e4e0d6' });
+  set($('#pay'), { transform: `scale(${1 - .05 * bump(t, 12.2)})` });
+  const ok = ease(p(t, 12.35, 12.7));
+  set($('#ok'), { clipPath: `inset(0 ${(1 - ok) * 100}% 0 0)` });
+
+  // toast
+  const to = ease(p(t, 14.1, 14.6)) * (1 - p(t, 17.3, 17.8));
+  set($('#toast'), { transform: `translateY(${(1 - to) * -140}%)`, opacity: to });
+
+  // receipt prints, stamp slams
+  const pr = p(t, 14.2, 15.8);
+  set($('#receipt'), { transform: `translateY(${-(1 - pr) * 100}%)` });
+  set($('#rwrap'), { opacity: 1 - p(t, 17.3, 17.8) });
+  const st = p(t, 16.0, 16.25);
+  set($('#stamp'), {
+    opacity: st > 0 ? 1 - p(t, 17.3, 17.8) : 0,
+    transform: `rotate(-14deg) scale(${lerp(2.2, 1, ease(st))})`
+  });
+
+  // finger: glide to next tap, press, fade out
+  let fx = 1300, fy = 960, fo = 0, rp = 0;
+  for (let i = 0; i < taps.length; i++) {
+    const [tt, sel] = taps[i];
+    const [x, y] = center(sel);
+    const prev = taps[i - 1];
+    const startT = tt - 0.9;
+    if (t >= startT - .3 && t <= tt + .5) {
+      const k = inout(p(t, startT, tt - .15));
+      const [px, py] = prev && tt - prev[0] < 2 ? center(prev[1]) : [x + 120, y + 180];
+      fx = lerp(px, x, k); fy = lerp(py, y, k);
+      fo = p(t, startT - .3, startT) * (1 - p(t, tt + .2, tt + .5));
+      rp = p(t, tt, tt + .45);
+    }
+  }
+  const press = bump(t, taps.find((x) => Math.abs(t - x[0]) < .2)?.[0] ?? -9);
+  set($('#tap'), { left: fx + 'px', top: fy + 'px', opacity: fo, transform: `scale(${1 - .25 * press})` });
+  set($('#ripple'), { left: fx + 'px', top: fy + 'px', opacity: rp > 0 && rp < 1 ? (1 - rp) * fo : 0, transform: `scale(${1 + rp * 1.4})` });
+
+  // loop seam
+  set($('#fade'), { opacity: Math.max(1 - p(t, 0, .4), p(t, 17.6, 18)) });
+}
+function bump(t, at) { const d = Math.abs(t - at); return d < .15 ? 1 - d / .15 : 0; }
+window.render = render;
+window.DUR = DUR;
+render(+(new URLSearchParams(location.search).get('t') ?? 6));
+</script>
+</body>
+</html>

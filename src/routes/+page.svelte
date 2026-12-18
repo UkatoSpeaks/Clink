@@ -5,7 +5,6 @@
 	import ClaimForm from '#lib/components/marketing/ClaimForm.svelte';
 	import Faq from '#lib/components/marketing/Faq.svelte';
 	import OrdersVisual from '#lib/components/marketing/OrdersVisual.svelte';
-	import Showcase from '#lib/components/marketing/Showcase.svelte';
 	import SiteFooter from '#lib/components/marketing/SiteFooter.svelte';
 	import SiteHeader from '#lib/components/marketing/SiteHeader.svelte';
 	import Check from '@lucide/svelte/icons/check';
@@ -70,9 +69,9 @@
 			name: 'Free',
 			total: '0.00',
 			items: [
-				'Your page at clink.to/you',
-				'Product, link and WhatsApp blocks',
-				'Stripe, PayPal and UPI checkout',
+				'Page at clink.to/you',
+				'Product, link, WhatsApp',
+				'Card, PayPal and UPI',
 				'Page views and orders'
 			],
 			cta: 'Start for free'
@@ -215,11 +214,24 @@
 						One list is your <span class="text-stamp">whole shop.</span>
 					</h2>
 					<p class="max-w-[44ch] text-lg leading-relaxed text-paper/70 lg:col-span-5">
-						Add a product, a link or a WhatsApp button, then drag them into order. The phone shows
-						what followers see while you type.
+						Products, links and a WhatsApp button on one page. A follower goes from your post to paid
+						in two taps, and the order lands with you.
 					</p>
 				</div>
-				<div class="mt-14 text-ink" data-m="showcase"><Showcase /></div>
+				<div class="mt-14" data-m="showcase">
+					<!-- 18s loop: post, tap, pay, paid. Source: scripts/demo-video (scene.html + shoot.mjs). -->
+					<video
+						class="w-full rounded-panel bg-ink"
+						src="/demo.mp4"
+						poster="/demo-poster.jpg"
+						autoplay
+						muted
+						loop
+						playsinline
+						preload="metadata"
+						aria-label="How Clink works: a follower sees Maya's post, opens clink.to/maya, buys a $18 preset pack with UPI, and Maya gets the order and a receipt."
+					></video>
+				</div>
 			</div>
 		</section>
 
@@ -268,7 +280,7 @@
 					{#each plans as { name, total, items, cta } (name)}
 						<div
 							data-m="slip"
-							class="flex flex-col bg-counter px-6 pt-7 pb-12 font-mono text-sm receipt-torn"
+							class="flex flex-col bg-counter px-6 pt-7 pb-12 font-mono text-[13px] receipt-torn"
 						>
 							<h3 class="receipt-display text-5xl">{name}</h3>
 							<ul class="mt-6 space-y-2.5 border-t border-dashed border-thermal/40 pt-5">
@@ -351,8 +363,8 @@
 		border-radius: 6px;
 		color: var(--color-stamp);
 		font-family: var(--font-grotesk);
-		font-stretch: 62%;
-		font-weight: 900;
+		font-stretch: 75%;
+		font-weight: 1000;
 		font-size: 3.25rem;
 		line-height: 1;
 		text-transform: uppercase;

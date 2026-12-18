@@ -3,7 +3,16 @@ import { textField } from '#lib/server/form.ts';
 import { usernameSchema } from '#lib/utils/username.ts';
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
+import type { Cookies } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+
+// Prefills the name picked on the home page, if sign-in finishes in this browser.
+function rememberUsername(url: URL, cookies: Cookies) {
+	const username = usernameSchema.safeParse(url.searchParams.get('username') ?? '');
+	if (username.success) {
+		cookies.set('claim_username', username.data, { path: '/', maxAge: 60 * 60 });
+	}
+}
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (await getUserId(locals)) redirect(303, '/dashboard');
@@ -11,7 +20,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, locals, url, cookies }) => {
+	email: async ({ request, locals, url, cookies }) => {
 		const form = await request.formData();
 		const email = z.email().safeParse(textField(form, 'email'));
 		if (!email.success) return fail(400, { error: 'Enter a valid email address.' });
@@ -29,11 +38,17 @@ export const actions: Actions = {
 			});
 		}
 
-		// Prefills the name picked on the home page, if the link is opened in this browser.
-		const username = usernameSchema.safeParse(url.searchParams.get('username') ?? '');
-		if (username.success) {
-			cookies.set('claim_username', username.data, { path: '/', maxAge: 60 * 60 });
-		}
+		rememberUsername(url, cookies);
 		return { sentTo: email.data };
+	},
+
+	google: async ({ locals, url, cookies }) => {
+		const { data, error } = await locals.supabase.auth.signInWithOAuth({
+			provider: 'google',
+			options: { redirectTo: `${url.origin}/auth/confirm` }
+		});
+		if (error) return fail(500, { error: 'Google sign-in is unavailable. Try email instead.' });
+		rememberUsername(url, cookies);
+		redirect(303, data.url);
 	}
 };

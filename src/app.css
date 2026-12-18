@@ -2,8 +2,7 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/inter-tight';
 @import '@fontsource/instrument-serif/400-italic.css';
-@import '@fontsource-variable/archivo/wdth.css';
-@import '@fontsource-variable/spline-sans-mono';
+@import '@fontsource-variable/martian-grotesk/standard.css';
 
 @theme {
 	--color-canvas: #f6f4ef;
@@ -33,8 +32,8 @@
 	--font-display: 'Inter Tight Variable', 'Inter Tight', sans-serif;
 	--font-sans: 'Inter Variable', 'Inter', sans-serif;
 	--font-serif: 'Instrument Serif', serif;
-	--font-grotesk: 'Archivo Variable', 'Archivo', sans-serif;
-	--font-mono: 'Spline Sans Mono Variable', ui-monospace, monospace;
+	--font-grotesk: 'Martian Grotesk Variable', sans-serif;
+	--font-mono: 'Martian Mono', ui-monospace, monospace;
 
 	--tracking-display: -0.04em;
 	--leading-display: 0.98;
@@ -75,10 +74,10 @@
 /* Condensed caps, as a till prints its headers. */
 @utility receipt-display {
 	font-family: var(--font-grotesk);
-	font-stretch: 62%;
-	font-weight: 800;
-	line-height: 0.88;
-	letter-spacing: -0.01em;
+	font-stretch: 75%;
+	font-weight: 900;
+	line-height: 0.9;
+	letter-spacing: -0.02em;
 	text-transform: uppercase;
 	text-wrap: balance;
 }
@@ -103,4 +102,28 @@
 	border-bottom: 2px dotted currentColor;
 	opacity: 0.35;
 	transform: translateY(-0.3em);
+}
+
+/* Martian Mono — via fontsource */
+@font-face {
+	font-family: 'Martian Mono';
+	font-style: normal;
+	font-weight: 100 800;
+	font-display: swap;
+	src: url('/fonts/martian-mono-100-800-normal-latin-136b23ee.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'Martian Mono';
+	font-style: normal;
+	font-weight: 100 800;
+	font-display: swap;
+	src: url('/fonts/martian-mono-100-800-normal-latin-ext-3d64f03a.woff2') format('woff2');
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+		U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+		U+A720-A7FF;
 }

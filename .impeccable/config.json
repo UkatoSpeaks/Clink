@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "scripts/demo-video/scene.html"
+        ],
+        "createdAt": "2026-12-18T12:28:53.560Z",
+        "reason": "Claude: dimmed labels for upcoming steps in a video render source; the meaning is carried by the video's aria-label"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "scripts/demo-video/scene.html"
+        ],
+        "createdAt": "2026-12-18T12:28:53.571Z",
+        "reason": "Claude: the green Paid overlay fills the pill button with centred text, so the text isn't against an edge"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "scripts/demo-video/scene.html"
+        ],
+        "createdAt": "2026-12-18T12:28:53.583Z",
+        "reason": "Claude: the cards sit inside a phone-screen mockup and copy the real bio page"
+      },
+      {
+        "rule": "organic-clip-path",
+        "value": "*",
+        "files": [
+          "scripts/demo-video/scene.html"
+        ],
+        "createdAt": "2026-12-18T12:28:53.594Z",
+        "reason": "Claude: the torn receipt edge copies the landing page's existing receipt-torn motif"
+      }
+    ]
+  }
+}
