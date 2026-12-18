@@ -10,16 +10,22 @@
 	import Receipt from '@lucide/svelte/icons/receipt';
 	import Settings from '@lucide/svelte/icons/settings';
 
-	let { name, plan }: { name: string; plan: string } = $props();
+	type Props = {
+		name: string;
+		plan: string;
+		/** Shown as a badge on Orders. */ pendingOrders: number;
+	};
 
-	const links = [
+	let { name, plan, pendingOrders }: Props = $props();
+
+	const links = $derived([
 		{ href: resolve('/dashboard'), label: 'Page', Icon: LayoutList },
+		{ href: resolve('/dashboard/orders'), label: 'Orders', Icon: Receipt, count: pendingOrders },
 		{ href: resolve('/dashboard/settings'), label: 'Settings', Icon: Settings }
-	];
+	]);
 	// Disabled until their routes exist, so nobody lands on a 404.
 	const upcoming = [
 		{ label: 'Products', Icon: Package },
-		{ label: 'Orders', Icon: Receipt, count: 0 },
 		{ label: 'Analytics', Icon: ChartNoAxesColumn },
 		{ label: 'Payments', Icon: CreditCard }
 	];
@@ -32,7 +38,7 @@
 	<a href={resolve('/')} aria-label="Clink home" class="self-start px-3"><Logo /></a>
 	<nav aria-label="Dashboard" class="overflow-x-auto">
 		<ul class="flex gap-1 lg:flex-col">
-			{#each links as { href, label, Icon } (href)}
+			{#each links as { href, label, Icon, count } (href)}
 				{@const current = page.url.pathname === href}
 				<li>
 					<a
@@ -45,14 +51,16 @@
 						]}
 					>
 						<Icon class="size-4.5" aria-hidden="true" />{label}
+						{#if count}<Pill variant="soft" class="ml-auto">
+								{count}<span class="sr-only"> waiting for payment</span>
+							</Pill>{/if}
 					</a>
 				</li>
 			{/each}
-			{#each upcoming as { label, Icon, count } (label)}
+			{#each upcoming as { label, Icon } (label)}
 				<li>
 					<button type="button" disabled title="Coming soon" class="{item} text-secondary">
 						<Icon class="size-4.5" aria-hidden="true" />{label}
-						{#if count}<Pill variant="soft" class="ml-auto">{count}</Pill>{/if}
 					</button>
 				</li>
 			{/each}

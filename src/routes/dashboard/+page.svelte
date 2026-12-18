@@ -11,6 +11,7 @@
 	import Button from '#lib/components/ui/Button.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import type { Block } from '#lib/types/index.ts';
+	import { formatPrice } from '#lib/utils/price.ts';
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
 	import GripVertical from '@lucide/svelte/icons/grip-vertical';
@@ -24,8 +25,10 @@
 
 	const count = new Intl.NumberFormat('en-US');
 	const stats = $derived([
-		// shortcut: placeholder until orders and payments exist.
-		{ label: 'Revenue, 30 days', value: '—' },
+		{
+			label: 'Paid orders, 30 days',
+			value: formatPrice(data.stats.revenue, data.profile.currency)
+		},
 		{ label: 'Page views, 30 days', value: count.format(data.stats.views) },
 		{ label: 'Clicks, 30 days', value: count.format(data.stats.clicks) },
 		{
@@ -95,7 +98,7 @@
 </svelte:head>
 
 <div class="min-h-dvh lg:flex">
-	<Sidebar {name} plan="Free plan" />
+	<Sidebar {name} plan="Free plan" pendingOrders={data.pendingOrders} />
 
 	<div class="min-w-0 flex-1 xl:flex">
 		<main class="min-w-0 flex-1 px-5 py-8 sm:px-8">

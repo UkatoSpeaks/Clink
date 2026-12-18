@@ -44,7 +44,7 @@
 {/snippet}
 
 <div class="min-h-dvh lg:flex">
-	<Sidebar {name} plan="Free plan" />
+	<Sidebar {name} plan="Free plan" pendingOrders={data.pendingOrders} />
 
 	<main class="max-w-2xl min-w-0 flex-1 px-5 py-8 sm:px-8">
 		<h1 class="font-display text-3xl font-semibold tracking-tight">Settings</h1>

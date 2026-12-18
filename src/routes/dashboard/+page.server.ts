@@ -1,6 +1,6 @@
 import { findProfileByUserId, requireUserId } from '#lib/server/auth.ts';
 import { db } from '#lib/server/db/index.ts';
-import { blocks, events } from '#lib/server/db/schema.ts';
+import { blocks, events, orders } from '#lib/server/db/schema.ts';
 import { textField } from '#lib/server/form.ts';
 import type { Block } from '#lib/types/index.ts';
 import { blockFieldsSchema } from '#lib/utils/block-fields.ts';
@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ parent }) => {
 		eq(events.profileId, profile.id),
 		gt(events.createdAt, sql`now() - interval '30 days'`)
 	);
-	const [profileBlocks, [totals], clicksByBlock] = await Promise.all([
+	const [profileBlocks, [totals], clicksByBlock, [{ revenue }]] = await Promise.all([
 		db.query.blocks.findMany({
 			where: eq(blocks.profileId, profile.id),
 			orderBy: asc(blocks.position)
@@ -31,11 +31,21 @@ export const load: PageServerLoad = async ({ parent }) => {
 			.select({ blockId: events.blockId, clicks: sql`count(*)`.mapWith(Number) })
 			.from(events)
 			.where(and(last30Days, eq(events.type, 'click')))
-			.groupBy(events.blockId)
+			.groupBy(events.blockId),
+		db
+			.select({ revenue: sql`coalesce(sum(${orders.amount}), 0)`.mapWith(Number) })
+			.from(orders)
+			.where(
+				and(
+					eq(orders.profileId, profile.id),
+					eq(orders.status, 'paid'),
+					gt(orders.paidAt, sql`now() - interval '30 days'`)
+				)
+			)
 	]);
 	return {
 		blocks: profileBlocks,
-		stats: totals,
+		stats: { ...totals, revenue },
 		// Clicks on deleted blocks group under "null", which no block id matches.
 		clicks: Object.fromEntries(
 			clicksByBlock.map(({ blockId, clicks }) => [String(blockId), clicks])
