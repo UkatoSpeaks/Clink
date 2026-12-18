@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/inter-tight';
+@import '@fontsource/instrument-serif/400-italic.css';
+
+@theme {
+	--color-canvas: #f6f4ef;
+	--color-surface: #ffffff;
+	--color-panel: #ece8df;
+	--color-panel-soft: #efece5;
+	--color-ink: #0e0e0e;
+	--color-secondary: #3d3a35;
+	--color-muted: #6b675f;
+	--color-line: #e4e0d6;
+	--color-divider: #f0ece4;
+	--color-accent: #3b2cf5;
+	--color-accent-soft: #eceafe;
+	--color-accent-on-dark: #c9c2ff;
+	--color-muted-on-dark: #b8b2a7;
+	--color-whatsapp: #15803d;
+	--color-whatsapp-soft: #e3eee6;
+
+	--font-display: 'Inter Tight Variable', 'Inter Tight', sans-serif;
+	--font-sans: 'Inter Variable', 'Inter', sans-serif;
+	--font-serif: 'Instrument Serif', serif;
+
+	--tracking-display: -0.04em;
+	--leading-display: 0.98;
+
+	--radius-card: 20px;
+	--radius-panel: 28px;
+}
+
+@layer base {
+	body {
+		@apply bg-canvas font-sans text-ink antialiased;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+
+	/* The accent is too dark to see on black. */
+	[data-dark] :focus-visible {
+		outline-color: var(--color-accent-on-dark);
+	}
+
+	button:not(:disabled) {
+		cursor: pointer;
+	}
+}
+
+/* Big display headline. Wrap its one emphasised word in <em>. */
+@utility headline {
+	@apply font-display leading-display font-semibold tracking-display text-balance;
+
+	& em {
+		@apply font-serif font-normal tracking-tight italic;
+	}
+}

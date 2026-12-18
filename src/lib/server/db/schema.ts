@@ -1,0 +1,89 @@
+import { sql } from 'drizzle-orm';
+import {
+	boolean,
+	check,
+	index,
+	integer,
+	jsonb,
+	pgEnum,
+	pgTable,
+	text,
+	timestamp,
+	uuid
+} from 'drizzle-orm/pg-core';
+import { authUsers } from 'drizzle-orm/supabase';
+
+// RLS is enabled with no policies on every table: the public anon key gets no access through
+// Supabase's Data API, while Drizzle connects as the table owner and is unaffected.
+
+export const blockType = pgEnum('block_type', ['link', 'product', 'upi_pay', 'whatsapp', 'text']);
+export const eventType = pgEnum('event_type', ['view', 'click']);
+
+export const profiles = pgTable(
+	'profiles',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		userId: uuid('user_id')
+			.notNull()
+			.unique()
+			.references(() => authUsers.id, { onDelete: 'cascade' }),
+		// The unique constraint is also the index used for username lookups.
+		username: text('username').notNull().unique(),
+		displayName: text('display_name'),
+		bio: text('bio'),
+		avatarUrl: text('avatar_url'),
+		theme: text('theme').notNull().default('default'),
+		upiId: text('upi_id'),
+		whatsappNumber: text('whatsapp_number'),
+		/** ISO 4217 code for every price on the page. */
+		currency: text('currency').notNull().default('INR'),
+		socials: jsonb('socials')
+			.$type<{ platform: 'instagram' | 'tiktok' | 'youtube'; url: string }[]>()
+			.notNull()
+			.default([]),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: timestamp('updated_at', { withTimezone: true })
+			.notNull()
+			.defaultNow()
+			.$onUpdate(() => new Date())
+	},
+	(t) => [check('profiles_username_lowercase', sql`${t.username} = lower(${t.username})`)]
+).enableRLS();
+
+export const blocks = pgTable(
+	'blocks',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		profileId: uuid('profile_id')
+			.notNull()
+			.references(() => profiles.id, { onDelete: 'cascade' }),
+		type: blockType('type').notNull(),
+		title: text('title'),
+		url: text('url'),
+		description: text('description'),
+		/** In the minor unit of `profiles.currency`, such as paise or cents. */
+		price: integer('price'),
+		imageUrl: text('image_url'),
+		position: integer('position').notNull(),
+		isActive: boolean('is_active').notNull().default(true),
+		isBestseller: boolean('is_bestseller').notNull().default(false),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [index('blocks_profile_id_position_idx').on(t.profileId, t.position)]
+).enableRLS();
+
+export const events = pgTable(
+	'events',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		profileId: uuid('profile_id')
+			.notNull()
+			.references(() => profiles.id, { onDelete: 'cascade' }),
+		// Deleting a block keeps its past events, so analytics totals don't change.
+		blockId: uuid('block_id').references(() => blocks.id, { onDelete: 'set null' }),
+		type: eventType('type').notNull(),
+		referrer: text('referrer'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [index('events_profile_id_created_at_idx').on(t.profileId, t.createdAt)]
+).enableRLS();
