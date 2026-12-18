@@ -1,6 +1,7 @@
 import { db } from '#lib/server/db/index.ts';
 import { blocks, profiles } from '#lib/server/db/schema.ts';
 import { isBot, recordEvent } from '#lib/server/events.ts';
+import { allow, visitorKey } from '#lib/server/rate-limit.ts';
 import { canCheckout } from '#lib/utils/checkout.ts';
 import { buildWhatsAppLink } from '#lib/utils/whatsapp.ts';
 import { error } from '@sveltejs/kit';
@@ -9,7 +10,7 @@ import { z } from 'zod';
 import type { RequestHandler } from './$types';
 
 // The public page ships no JavaScript, so its buttons link here: count the click, then redirect.
-export const GET: RequestHandler = async ({ params, request }) => {
+export const GET: RequestHandler = async ({ params, request, getClientAddress }) => {
 	const blockId = z.uuid().safeParse(params.blockId).data;
 	const [row] = blockId
 		? await db
@@ -29,7 +30,7 @@ export const GET: RequestHandler = async ({ params, request }) => {
 			: block.url;
 	if (!target) error(404, 'This link does not exist');
 
-	if (!isBot(request)) {
+	if (!isBot(request) && (await allow(visitorKey('click', getClientAddress()), 60, 60 * 60))) {
 		await recordEvent({ profileId: block.profileId, blockId: block.id, type: 'click' });
 	}
 	return new Response(null, {

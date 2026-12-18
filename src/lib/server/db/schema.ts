@@ -114,3 +114,10 @@ export const orders = pgTable(
 	},
 	(t) => [index('orders_profile_id_created_at_idx').on(t.profileId, t.createdAt)]
 ).enableRLS();
+
+/** Fixed-window counters for public endpoints. Keys hold a hash of the visitor's IP, never the IP. */
+export const rateLimits = pgTable('rate_limits', {
+	key: text('key').primaryKey(),
+	hits: integer('hits').notNull(),
+	resetAt: timestamp('reset_at', { withTimezone: true }).notNull()
+}).enableRLS();
