@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Logo from '#lib/components/ui/Logo.svelte';
 	import Pill from '#lib/components/ui/Pill.svelte';
 	import ChartNoAxesColumn from '@lucide/svelte/icons/chart-no-axes-column';
@@ -11,13 +12,16 @@
 
 	let { name, plan }: { name: string; plan: string } = $props();
 
+	const links = [
+		{ href: resolve('/dashboard'), label: 'Page', Icon: LayoutList },
+		{ href: resolve('/dashboard/settings'), label: 'Settings', Icon: Settings }
+	];
 	// Disabled until their routes exist, so nobody lands on a 404.
 	const upcoming = [
 		{ label: 'Products', Icon: Package },
 		{ label: 'Orders', Icon: Receipt, count: 0 },
 		{ label: 'Analytics', Icon: ChartNoAxesColumn },
-		{ label: 'Payments', Icon: CreditCard },
-		{ label: 'Settings', Icon: Settings }
+		{ label: 'Payments', Icon: CreditCard }
 	];
 	const item = 'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-[15px]';
 </script>
@@ -28,15 +32,22 @@
 	<a href={resolve('/')} aria-label="Clink home" class="self-start px-3"><Logo /></a>
 	<nav aria-label="Dashboard" class="overflow-x-auto">
 		<ul class="flex gap-1 lg:flex-col">
-			<li>
-				<a
-					href={resolve('/dashboard')}
-					aria-current="page"
-					class="{item} bg-panel-soft font-medium -outline-offset-2"
-				>
-					<LayoutList class="size-4.5" aria-hidden="true" />Page
-				</a>
-			</li>
+			{#each links as { href, label, Icon } (href)}
+				{@const current = page.url.pathname === href}
+				<li>
+					<a
+						{href}
+						aria-current={current ? 'page' : undefined}
+						class={[
+							item,
+							'-outline-offset-2',
+							current ? 'bg-panel-soft font-medium' : 'text-secondary hover:bg-panel-soft'
+						]}
+					>
+						<Icon class="size-4.5" aria-hidden="true" />{label}
+					</a>
+				</li>
+			{/each}
 			{#each upcoming as { label, Icon, count } (label)}
 				<li>
 					<button type="button" disabled title="Coming soon" class="{item} text-secondary">
