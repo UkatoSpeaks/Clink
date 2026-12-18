@@ -1,0 +1,37 @@
+import { db } from '#lib/server/db/index.ts';
+import { blocks, profiles } from '#lib/server/db/schema.ts';
+import { isBot, recordEvent } from '#lib/server/events.ts';
+import { buildWhatsAppLink } from '#lib/utils/whatsapp.ts';
+import { error } from '@sveltejs/kit';
+import { and, eq } from 'drizzle-orm';
+import { z } from 'zod';
+import type { RequestHandler } from './$types';
+
+// The public page ships no JavaScript, so its buttons link here: count the click, then redirect.
+export const GET: RequestHandler = async ({ params, request }) => {
+	const blockId = z.uuid().safeParse(params.blockId).data;
+	const [row] = blockId
+		? await db
+				.select({ block: blocks, whatsappNumber: profiles.whatsappNumber })
+				.from(blocks)
+				.innerJoin(profiles, eq(profiles.id, blocks.profileId))
+				.where(and(eq(blocks.id, blockId), eq(blocks.isActive, true)))
+		: [];
+	if (!row) error(404, 'This link does not exist');
+
+	const { block, whatsappNumber } = row;
+	// The destination comes from the database, never the request, so this can't be an open redirect.
+	const target =
+		block.type === 'whatsapp'
+			? whatsappNumber && buildWhatsAppLink(whatsappNumber, block.description ?? '')
+			: block.url;
+	if (!target) error(404, 'This link does not exist');
+
+	if (!isBot(request)) {
+		await recordEvent({ profileId: block.profileId, blockId: block.id, type: 'click' });
+	}
+	return new Response(null, {
+		status: 302,
+		headers: { location: target, 'cache-control': 'no-store' }
+	});
+};
