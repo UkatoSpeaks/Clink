@@ -12,12 +12,14 @@
 	type Props = {
 		block: Block;
 		currency: string;
+		/** Clicks in the last 30 days. Left out where there is no tracking, like the landing page. */
+		clicks?: number;
 		selected?: boolean;
 		handle: Snippet;
 		onedit?: () => void;
 	};
 
-	let { block, currency, selected = false, handle, onedit }: Props = $props();
+	let { block, currency, clicks, selected = false, handle, onedit }: Props = $props();
 
 	const types = {
 		product: { label: 'Product', Icon: ShoppingBag },
@@ -59,7 +61,11 @@
 	<div class="min-w-0 flex-1">
 		<p class="truncate text-sm font-medium">{block.title}</p>
 		<p class="truncate text-[13px] text-muted">
-			{label}{#if block.price !== null}&nbsp;· {formatPrice(block.price, currency)}{/if}
+			{label}{#if block.price !== null}&nbsp;· {formatPrice(
+					block.price,
+					currency
+				)}{/if}{#if clicks !== undefined}&nbsp;· {clicks}
+				{clicks === 1 ? 'click' : 'clicks'}{/if}
 		</p>
 	</div>
 	<Pill variant={block.isActive ? 'green' : 'neutral'}>{block.isActive ? 'Live' : 'Hidden'}</Pill>

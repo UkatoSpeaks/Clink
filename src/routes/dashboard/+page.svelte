@@ -22,13 +22,17 @@
 
 	let { data, form }: PageProps = $props();
 
-	const stats = [
-		// shortcut: placeholders until views, clicks and orders are tracked (step 7).
+	const count = new Intl.NumberFormat('en-US');
+	const stats = $derived([
+		// shortcut: placeholder until orders and payments exist.
 		{ label: 'Revenue, 30 days', value: '—' },
-		{ label: 'Orders', value: '—' },
-		{ label: 'Page views', value: '—' },
-		{ label: 'Conversion', value: '—' }
-	];
+		{ label: 'Page views, 30 days', value: count.format(data.stats.views) },
+		{ label: 'Clicks, 30 days', value: count.format(data.stats.clicks) },
+		{
+			label: 'Click rate',
+			value: data.stats.views ? `${Math.round((data.stats.clicks / data.stats.views) * 100)}%` : '—'
+		}
+	]);
 
 	const name = $derived(data.profile.displayName ?? data.profile.username);
 	// The server's presets in the dashboard actions set each new block's type and starting text.
@@ -173,6 +177,7 @@
 						<li aria-label={block.title} animate:flip={{ duration: flipDurationMs }}>
 							<BlockRow
 								{block}
+								clicks={data.clicks[block.id] ?? 0}
 								currency={data.profile.currency}
 								selected={block.id === selectedId}
 								onedit={() => (selectedId = block.id)}

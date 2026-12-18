@@ -1,21 +1,45 @@
 import { findProfileByUserId, requireUserId } from '#lib/server/auth.ts';
 import { db } from '#lib/server/db/index.ts';
-import { blocks } from '#lib/server/db/schema.ts';
+import { blocks, events } from '#lib/server/db/schema.ts';
 import { textField } from '#lib/server/form.ts';
 import type { Block } from '#lib/types/index.ts';
 import { blockFieldsSchema } from '#lib/utils/block-fields.ts';
 import { error, fail } from '@sveltejs/kit';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent }) => {
 	const { profile } = await parent();
-	return {
-		blocks: await db.query.blocks.findMany({
+	const last30Days = and(
+		eq(events.profileId, profile.id),
+		gt(events.createdAt, sql`now() - interval '30 days'`)
+	);
+	const [profileBlocks, [totals], clicksByBlock] = await Promise.all([
+		db.query.blocks.findMany({
 			where: eq(blocks.profileId, profile.id),
 			orderBy: asc(blocks.position)
-		})
+		}),
+		db
+			.select({
+				views: sql`count(*) filter (where ${events.type} = 'view')`.mapWith(Number),
+				clicks: sql`count(*) filter (where ${events.type} = 'click')`.mapWith(Number)
+			})
+			.from(events)
+			.where(last30Days),
+		db
+			.select({ blockId: events.blockId, clicks: sql`count(*)`.mapWith(Number) })
+			.from(events)
+			.where(and(last30Days, eq(events.type, 'click')))
+			.groupBy(events.blockId)
+	]);
+	return {
+		blocks: profileBlocks,
+		stats: totals,
+		// Clicks on deleted blocks group under "null", which no block id matches.
+		clicks: Object.fromEntries(
+			clicksByBlock.map(({ blockId, clicks }) => [String(blockId), clicks])
+		)
 	};
 };
 
