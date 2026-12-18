@@ -3,6 +3,7 @@
 	import Logo from '#lib/components/ui/Logo.svelte';
 	import type { Block, Profile } from '#lib/types/index.ts';
 	import { layoutBlocks } from '#lib/utils/bio-layout.ts';
+	import { canCheckout } from '#lib/utils/checkout.ts';
 	import LinkRow from './LinkRow.svelte';
 	import ProductCard from './ProductCard.svelte';
 	import SocialIcon from './SocialIcon.svelte';
@@ -11,7 +12,7 @@
 	type Props = {
 		profile: Pick<
 			Profile,
-			'username' | 'displayName' | 'bio' | 'whatsappNumber' | 'currency' | 'socials'
+			'username' | 'displayName' | 'bio' | 'whatsappNumber' | 'upiId' | 'currency' | 'socials'
 		>;
 		blocks: Block[];
 		/** Sends taps through the click counter. Only the real public page counts clicks. */
@@ -71,7 +72,15 @@
 						product={block}
 						currency={profile.currency}
 						{layout}
-						href={href(block, block.url)}
+						href={href(
+							block,
+							canCheckout(profile, block)
+								? resolve('/[username]/buy/[blockId]', {
+										username: profile.username,
+										blockId: block.id
+									})
+								: block.url
+						)}
 						badge={block.isBestseller ? 'Bestseller' : undefined}
 					/>
 				{:else if block.type === 'whatsapp' && profile.whatsappNumber}

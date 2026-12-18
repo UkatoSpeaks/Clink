@@ -1,6 +1,7 @@
 import { db } from '#lib/server/db/index.ts';
 import { blocks, profiles } from '#lib/server/db/schema.ts';
 import { isBot, recordEvent } from '#lib/server/events.ts';
+import { canCheckout } from '#lib/utils/checkout.ts';
 import { buildWhatsAppLink } from '#lib/utils/whatsapp.ts';
 import { error } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
@@ -12,18 +13,19 @@ export const GET: RequestHandler = async ({ params, request }) => {
 	const blockId = z.uuid().safeParse(params.blockId).data;
 	const [row] = blockId
 		? await db
-				.select({ block: blocks, whatsappNumber: profiles.whatsappNumber })
+				.select({ block: blocks, profile: profiles })
 				.from(blocks)
 				.innerJoin(profiles, eq(profiles.id, blocks.profileId))
 				.where(and(eq(blocks.id, blockId), eq(blocks.isActive, true)))
 		: [];
 	if (!row) error(404, 'This link does not exist');
 
-	const { block, whatsappNumber } = row;
+	const { block, profile } = row;
 	// The destination comes from the database, never the request, so this can't be an open redirect.
-	const target =
-		block.type === 'whatsapp'
-			? whatsappNumber && buildWhatsAppLink(whatsappNumber, block.description ?? '')
+	const target = canCheckout(profile, block)
+		? `/${profile.username}/buy/${block.id}`
+		: block.type === 'whatsapp'
+			? profile.whatsappNumber && buildWhatsAppLink(profile.whatsappNumber, block.description ?? '')
 			: block.url;
 	if (!target) error(404, 'This link does not exist');
 
