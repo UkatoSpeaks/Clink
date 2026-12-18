@@ -19,7 +19,7 @@
 </script>
 
 <div class="w-full max-w-[540px] min-w-0 rounded-card bg-surface p-5 sm:p-6">
-	<h3 class="font-display text-lg font-semibold tracking-tight">Revenue by post</h3>
+	<h3 class="font-grotesk text-lg font-semibold tracking-tight">Revenue by post</h3>
 	<div class="mt-3 overflow-x-auto">
 		<table class="w-full min-w-[420px] text-left text-sm">
 			<thead class="text-[13px] text-muted">
@@ -55,7 +55,7 @@
 					{#if day === best.day}<span class="font-medium">${revenue}</span>{/if}
 					<!-- 70% leaves room for the value and the day label. -->
 					<div
-						class={['rounded-t', day === best.day ? 'bg-accent' : 'bg-panel']}
+						class={['rounded-t', day === best.day ? 'bg-stamp' : 'bg-counter']}
 						style:height="{(revenue / best.revenue) * 70}%"
 					></div>
 					<span class="text-muted">{day}</span>

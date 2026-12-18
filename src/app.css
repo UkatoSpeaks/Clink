@@ -2,6 +2,8 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/inter-tight';
 @import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/spline-sans-mono';
 
 @theme {
 	--color-canvas: #f6f4ef;
@@ -13,16 +15,26 @@
 	--color-muted: #6b675f;
 	--color-line: #e4e0d6;
 	--color-divider: #f0ece4;
-	--color-accent: #3b2cf5;
-	--color-accent-soft: #eceafe;
-	--color-accent-on-dark: #c9c2ff;
+	--color-accent: #c2410c;
+	--color-accent-soft: #fdeee4;
+	--color-accent-on-dark: #ffb48a;
 	--color-muted-on-dark: #b8b2a7;
 	--color-whatsapp: #15803d;
 	--color-whatsapp-soft: #e3eee6;
 
+	/* Landing page: thermal receipt on a shop counter. */
+	--color-counter: #e8e2d4;
+	--color-paper: #fffdf7;
+	--color-thermal: #1c1b19;
+	--color-faded: #5f5a50;
+	--color-stamp: #c3261b;
+	--color-stamp-deep: #9e1d14;
+
 	--font-display: 'Inter Tight Variable', 'Inter Tight', sans-serif;
 	--font-sans: 'Inter Variable', 'Inter', sans-serif;
 	--font-serif: 'Instrument Serif', serif;
+	--font-grotesk: 'Archivo Variable', 'Archivo', sans-serif;
+	--font-mono: 'Spline Sans Mono Variable', ui-monospace, monospace;
 
 	--tracking-display: -0.04em;
 	--leading-display: 0.98;
@@ -58,4 +70,37 @@
 	& em {
 		@apply font-serif font-normal tracking-tight italic;
 	}
+}
+
+/* Condensed caps, as a till prints its headers. */
+@utility receipt-display {
+	font-family: var(--font-grotesk);
+	font-stretch: 62%;
+	font-weight: 800;
+	line-height: 0.88;
+	letter-spacing: -0.01em;
+	text-transform: uppercase;
+	text-wrap: balance;
+}
+
+/* Torn paper edge along the bottom (or top with receipt-torn-top). */
+@utility receipt-torn {
+	--tooth: 14px;
+	mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% /
+		var(--tooth) 100%;
+}
+
+@utility receipt-torn-top {
+	--tooth: 14px;
+	mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth)
+		100%;
+}
+
+/* Dotted leader between a receipt line's name and its value. */
+@utility leader {
+	flex: 1;
+	min-width: 1.5rem;
+	border-bottom: 2px dotted currentColor;
+	opacity: 0.35;
+	transform: translateY(-0.3em);
 }

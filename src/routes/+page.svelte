@@ -4,37 +4,84 @@
 	import CheckoutVisual from '#lib/components/marketing/CheckoutVisual.svelte';
 	import ClaimForm from '#lib/components/marketing/ClaimForm.svelte';
 	import Faq from '#lib/components/marketing/Faq.svelte';
-	import FeatureRow from '#lib/components/marketing/FeatureRow.svelte';
 	import OrdersVisual from '#lib/components/marketing/OrdersVisual.svelte';
-	import PricingCard from '#lib/components/marketing/PricingCard.svelte';
 	import Showcase from '#lib/components/marketing/Showcase.svelte';
 	import SiteFooter from '#lib/components/marketing/SiteFooter.svelte';
 	import SiteHeader from '#lib/components/marketing/SiteHeader.svelte';
-	import Button from '#lib/components/ui/Button.svelte';
-	import Pill from '#lib/components/ui/Pill.svelte';
+	import Check from '@lucide/svelte/icons/check';
 	import { onMount } from 'svelte';
 
+	let root: HTMLElement;
+
+	onMount(() => {
+		let cleanup: (() => void) | undefined;
+		let destroyed = false;
+		// Loaded after first paint so GSAP never blocks the page.
+		void import('#lib/animations/landing.ts').then(({ animateLanding }) => {
+			if (!destroyed) cleanup = animateLanding(root);
+		});
+		return () => {
+			destroyed = true;
+			cleanup?.();
+		};
+	});
+
 	const navLinks = [
-		{ label: 'Product', hash: '#product' },
-		{ label: 'Payments', hash: '#payments' },
-		{ label: 'Analytics', hash: '#analytics' },
-		{ label: 'Pricing', hash: '#pricing' }
+		{ label: 'How it works', hash: '#how' },
+		{ label: 'Selling', hash: '#selling' },
+		{ label: 'Pricing', hash: '#pricing' },
+		{ label: 'Questions', hash: '#faq' }
 	] as const;
 
-	const integrations = ['Instagram', 'TikTok', 'YouTube', 'WhatsApp', 'Stripe', 'PayPal', 'UPI'];
+	const receiptItems = [
+		{ name: 'Lightroom preset pack', price: '18.00' },
+		{ name: 'Photo critique call', price: '40.00' }
+	];
 
-	const reasons = [
+	const steps = [
 		{
-			title: 'Set up in minutes',
-			text: 'Pick a name, add a product, paste the link in your bio. There is no theme to configure first.'
+			word: 'Post',
+			text: 'Share the reel, the thread or the video. clink.to/you sits in your bio.'
+		},
+		{ word: 'Tap', text: 'A follower opens your page and taps a product. No account, no app.' },
+		{ word: 'Paid', text: 'Card, PayPal or UPI. Or WhatsApp opens with the order already written.' }
+	];
+
+	const features = [
+		{
+			id: 'checkout',
+			title: 'Checkout in their currency',
+			text: 'USD, EUR, GBP or INR, paid with Apple Pay, a card, PayPal or UPI. You connect the accounts you get paid into.'
 		},
 		{
-			title: 'Fast on every phone',
-			text: 'Your page is light, so it opens quickly on an old phone and a slow connection.'
+			id: 'orders',
+			title: 'Orders arrive already written',
+			text: 'One tap opens WhatsApp with the item, the price and your name filled in. You reply, agree the details and close the sale.'
 		},
 		{
-			title: 'Local where it matters',
-			text: 'Followers pay the way they already do: card, PayPal or UPI, or they order in a WhatsApp chat.'
+			id: 'analytics',
+			title: 'See which post made the sale',
+			text: 'Orders and revenue sit next to the post that brought them in, so you know what to make more of.'
+		}
+	] as const;
+
+	const plans = [
+		{
+			name: 'Free',
+			total: '0.00',
+			items: [
+				'Your page at clink.to/you',
+				'Product, link and WhatsApp blocks',
+				'Stripe, PayPal and UPI checkout',
+				'Page views and orders'
+			],
+			cta: 'Start for free'
+		},
+		{
+			name: 'Pro',
+			total: '6.00',
+			items: ['Everything in Free', 'Revenue by post', 'Your own domain', 'No Clink badge'],
+			cta: 'Start with Pro'
 		}
 	];
 
@@ -55,176 +102,270 @@
 				'A follower taps the green button and WhatsApp opens with a message to you already written. They press send, and you confirm the order in the chat.'
 		},
 		{
+			question: 'What can I sell?',
+			answer:
+				'Digital files like presets and guides, physical things you ship, and calls or sessions people book. Each one is a product block with a price.'
+		},
+		{
 			question: 'Can I move over from Linktree?',
 			answer:
 				'Yes. Add your existing links as link blocks, put your products above them, then swap the link in your bio.'
 		}
 	];
-
-	onMount(() => {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-		let cleanup: (() => void) | undefined;
-		let destroyed = false;
-		void import('#lib/animations/reveal-on-scroll.ts').then(({ revealOnScroll }) => {
-			if (!destroyed) cleanup = revealOnScroll();
-		});
-		return () => {
-			destroyed = true;
-			cleanup?.();
-		};
-	});
 </script>
 
 <svelte:head>
-	<title>Clink: turn your bio link into a storefront</title>
+	<title>Clink: sell from your bio link</title>
 	<meta
 		name="description"
-		content="Clink turns one link into a storefront. Followers browse, pay, or message you to order, in two taps. Works with Stripe, PayPal, UPI and WhatsApp."
+		content="Clink turns your bio link into a shop. Followers pay by card, PayPal or UPI, or order on WhatsApp, two taps from your post. Free to start."
 	/>
+	<meta property="og:title" content="Clink: sell from your bio link" />
+	<meta
+		property="og:description"
+		content="Followers pay by card, PayPal or UPI, or order on WhatsApp, two taps from your post. Free to start."
+	/>
+	<meta name="theme-color" content="#e8e2d4" />
 </svelte:head>
 
-<SiteHeader links={[...navLinks]} />
+<div bind:this={root} class="landing bg-counter font-grotesk text-thermal">
+	<SiteHeader links={[...navLinks]} />
 
-<main>
-	<div class="mx-auto max-w-[1200px] px-5 sm:px-8">
-		<section class="pt-14 pb-12 sm:pt-20 sm:pb-16">
-			<p
-				class="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface py-1 pr-4 pl-1 text-sm"
-			>
-				<Pill variant="accent">New</Pill>
-				Now with WhatsApp ordering and global checkout
-			</p>
-			<h1 class="mt-7 headline text-[clamp(3.25rem,8vw,6rem)]">
-				Your bio link should <em>sell</em>, not just list.
-			</h1>
-			<div class="mt-9 grid items-end gap-8 lg:grid-cols-2 lg:gap-16">
-				<p class="max-w-[52ch] text-lg leading-relaxed text-secondary">
-					Clink turns one link into a storefront. Followers browse, pay, or message you to order, in
-					two taps. Works with Stripe, PayPal, UPI and WhatsApp.
+	<main>
+		<!-- Hero: the pitch, and a receipt printing out. -->
+		<section
+			class="mx-auto grid min-h-[calc(100svh-64px)] max-w-[1240px] items-center gap-14 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-10"
+		>
+			<div class="lg:col-span-7" data-m="hero-copy">
+				<h1 class="receipt-display text-[clamp(4rem,10vw,6rem)]">
+					Sell from your <span class="text-stamp">bio link.</span>
+				</h1>
+				<p class="mt-8 max-w-[44ch] text-lg leading-relaxed text-faded">
+					Clink turns clink.to/you into a shop. Followers pay by card, PayPal or UPI, or send a
+					WhatsApp order, two taps from your post.
 				</p>
-				<ClaimForm />
+				<div class="mt-10 max-w-[540px]"><ClaimForm /></div>
+				<p class="mt-4 font-mono text-sm text-faded">Free to start · Pro is $6 a month</p>
+			</div>
+
+			<div class="flex justify-center lg:col-span-5 lg:justify-end">
+				<figure
+					class="receipt relative w-full max-w-[400px]"
+					aria-label="A Clink receipt: Maya Kerr sold a Lightroom preset pack for $18 and a photo critique call for $40, $58 paid by UPI."
+				>
+					<div class="bg-paper px-8 pt-9 pb-14 font-mono text-[14px] leading-relaxed receipt-torn">
+						<p class="text-center receipt-display text-4xl normal-case">
+							clink<span class="text-stamp">.</span>
+						</p>
+						<p class="mt-2 text-center text-faded">clink.to/maya · Maya Kerr</p>
+						<div class="mt-5 flex justify-between border-y border-dashed border-thermal/40 py-2">
+							<span>ORDER 0418</span><span>10:42</span>
+						</div>
+						<ul class="mt-4 space-y-2">
+							{#each receiptItems as { name, price } (name)}
+								<li class="flex items-baseline gap-2">
+									<span>{name}</span><span class="leader"></span><span>{price}</span>
+								</li>
+							{/each}
+						</ul>
+						<div
+							class="mt-4 flex items-baseline gap-2 border-t border-dashed border-thermal/40 pt-3"
+						>
+							<span>PAID BY</span><span class="leader"></span><span>UPI</span>
+						</div>
+						<div class="mt-2 flex items-baseline justify-between">
+							<span class="font-grotesk text-sm font-bold tracking-wide">TOTAL USD</span>
+							<span class="text-3xl font-semibold">$58.00</span>
+						</div>
+						<p class="mt-6 text-center tracking-[0.25em] text-faded">2 TAPS · 0 APPS</p>
+					</div>
+					<span class="stamp" aria-hidden="true">Paid</span>
+				</figure>
 			</div>
 		</section>
 
-		<section id="product" class="scroll-mt-24" aria-label="Product">
-			<Showcase />
+		<!-- How it works: three lines on the receipt. -->
+		<section id="how" class="scroll-mt-16 border-t-2 border-thermal bg-paper">
+			<div class="mx-auto max-w-[1240px] px-5 py-24 sm:px-8 lg:py-32">
+				<h2 class="max-w-[16ch] receipt-display text-[clamp(2.75rem,6vw,4.5rem)]">
+					Post to paid in three lines.
+				</h2>
+				<ol class="mt-16 border-t border-dashed border-thermal/40">
+					{#each steps as { word, text } (word)}
+						<li
+							data-m="step"
+							class="flex flex-col gap-3 border-b border-dashed border-thermal/40 py-8 md:flex-row md:items-baseline md:gap-6"
+						>
+							<span class="receipt-display text-[clamp(3.5rem,8vw,6rem)]">
+								{word}<span class="text-stamp">.</span>
+							</span>
+							<span class="hidden leader md:block"></span>
+							<p class="max-w-[36ch] text-lg leading-relaxed text-faded">{text}</p>
+						</li>
+					{/each}
+				</ol>
+			</div>
 		</section>
 
-		<section
-			class="mt-16 flex flex-col gap-5 border-y border-line py-8 lg:flex-row lg:items-center lg:justify-between"
-			data-reveal
-		>
-			<h2 class="text-sm text-muted">Works with the apps you already use</h2>
-			<ul
-				class="flex flex-wrap gap-x-8 gap-y-3 font-display text-xl font-semibold tracking-tight text-muted"
-			>
-				{#each integrations as integration (integration)}<li>{integration}</li>{/each}
-			</ul>
+		<!-- The editor, at full size. -->
+		<section class="bg-thermal text-paper" data-dark>
+			<div class="mx-auto flex min-h-svh max-w-[1240px] flex-col justify-center px-5 py-24 sm:px-8">
+				<div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+					<h2 class="receipt-display text-[clamp(2.75rem,6vw,4.5rem)] lg:col-span-7">
+						One list is your <span class="text-stamp">whole shop.</span>
+					</h2>
+					<p class="max-w-[44ch] text-lg leading-relaxed text-paper/70 lg:col-span-5">
+						Add a product, a link or a WhatsApp button, then drag them into order. The phone shows
+						what followers see while you type.
+					</p>
+				</div>
+				<div class="mt-14 text-ink" data-m="showcase"><Showcase /></div>
+			</div>
 		</section>
 
-		<div class="space-y-24 py-24 lg:space-y-32 lg:py-32">
-			<FeatureRow
-				id="payments"
-				label="01 · Checkout"
-				title="Get paid without building a store."
-				tint="bg-panel"
-			>
-				Add a product, set a price, and share the link. Followers check out in their own currency
-				with the payment method they already trust.
-				{#snippet visual()}<CheckoutVisual />{/snippet}
-			</FeatureRow>
-			<FeatureRow
-				id="orders"
-				label="02 · Orders"
-				title="Orders arrive already written."
-				tint="bg-whatsapp-soft"
-				reverse
-			>
-				Your customer taps once and WhatsApp opens with the item, the price and your name filled in.
-				You reply, agree the details, and close the sale.
-				{#snippet visual()}<OrdersVisual />{/snippet}
-			</FeatureRow>
-			<FeatureRow
-				id="analytics"
-				label="03 · Analytics"
-				title="Know which post made the sale."
-				tint="bg-accent-soft"
-			>
-				See orders and revenue next to the post that brought them in, so you know what to make more
-				of.
-				{#snippet visual()}<AnalyticsVisual />{/snippet}
-			</FeatureRow>
-		</div>
-	</div>
-
-	<section class="bg-ink text-canvas" data-dark>
-		<div class="mx-auto max-w-[1200px] px-5 py-24 sm:px-8 lg:py-32">
-			<h2 class="headline text-[clamp(3rem,7.4vw,5.5rem)]" data-reveal>
-				Two taps from post to <em>paid.</em>
-			</h2>
-			<div class="mt-16 grid gap-10 md:grid-cols-3" data-reveal>
-				{#each reasons as { title, text } (title)}
-					<div class="border-t border-secondary pt-6">
-						<h3 class="font-display text-xl font-semibold tracking-tight">{title}</h3>
-						<p class="mt-3 leading-relaxed text-muted-on-dark">{text}</p>
-					</div>
+		<!-- Selling: three line items, split by perforations. -->
+		<section id="selling" class="scroll-mt-16">
+			<div class="mx-auto max-w-[1240px] px-5 py-24 sm:px-8 lg:py-32">
+				<h2 class="max-w-[18ch] receipt-display text-[clamp(2.75rem,6vw,4.5rem)]">
+					Checkout, orders and the post that sold it.
+				</h2>
+				{#each features as { id, title, text }, i (id)}
+					<article
+						class="grid grid-cols-1 items-center gap-10 border-b-2 border-dashed border-thermal/40 py-16 last:border-b-0 lg:grid-cols-12 lg:gap-16"
+					>
+						<div class={['lg:col-span-5', i % 2 === 1 && 'lg:order-2']}>
+							<h3 class="receipt-display text-[clamp(2rem,4vw,3rem)]">{title}</h3>
+							<p class="mt-5 max-w-[42ch] text-lg leading-relaxed text-faded">{text}</p>
+						</div>
+						<div
+							data-m="feature"
+							class={[
+								'flex min-w-0 justify-center lg:col-span-7',
+								i % 2 === 1 ? 'lg:justify-start' : 'lg:justify-end'
+							]}
+						>
+							{#if id === 'checkout'}<CheckoutVisual />
+							{:else if id === 'orders'}<OrdersVisual />
+							{:else}<AnalyticsVisual />{/if}
+						</div>
+					</article>
 				{/each}
 			</div>
-		</div>
-	</section>
+		</section>
 
-	<div class="mx-auto max-w-[1200px] px-5 sm:px-8">
-		<section id="pricing" class="scroll-mt-16 py-24 lg:py-32">
-			<h2 class="max-w-[14ch] headline text-5xl sm:text-6xl" data-reveal>
-				Free to start. Fair when you grow.
-			</h2>
-			<div class="mt-12 grid gap-4 md:grid-cols-2" data-reveal>
-				<PricingCard
-					name="Free"
-					price="$0"
-					description="Everything you need to make the first sale."
-					features={[
-						'Your page at clink.to/yourname',
-						'Product, link and WhatsApp blocks',
-						'Stripe, PayPal and UPI checkout',
-						'Page views and orders'
-					]}
-					cta="Start for free"
-				/>
-				<PricingCard
-					name="Pro"
-					price="$6"
-					period="/month"
-					description="For when selling becomes a habit."
-					features={[
-						'Everything in Free',
-						'Revenue by post',
-						'Your own domain',
-						'No Clink badge on your page'
-					]}
-					cta="Start with Pro"
-					popular
-				/>
+		<!-- Pricing: two printed slips. -->
+		<section id="pricing" class="scroll-mt-16 border-t-2 border-thermal bg-paper">
+			<div class="mx-auto grid max-w-[1240px] gap-14 px-5 py-24 sm:px-8 lg:grid-cols-12 lg:py-32">
+				<div class="lg:col-span-5">
+					<h2 class="receipt-display text-[clamp(2.75rem,6vw,4.5rem)]">
+						Free to start. <span class="text-stamp">$6</span> when you grow.
+					</h2>
+					<p class="mt-6 max-w-[36ch] text-lg leading-relaxed text-faded">
+						Start on Free and move to Pro when you want your own domain. Prices adjust by country.
+					</p>
+				</div>
+				<div class="grid gap-6 sm:grid-cols-2 lg:col-span-7">
+					{#each plans as { name, total, items, cta } (name)}
+						<div
+							data-m="slip"
+							class="flex flex-col bg-counter px-6 pt-7 pb-12 font-mono text-sm receipt-torn"
+						>
+							<h3 class="receipt-display text-5xl">{name}</h3>
+							<ul class="mt-6 space-y-2.5 border-t border-dashed border-thermal/40 pt-5">
+								{#each items as item (item)}
+									<li class="flex items-baseline gap-2">
+										<span>{item}</span><span class="leader"></span>
+										<Check class="size-4 shrink-0 self-center text-stamp" aria-hidden="true" />
+									</li>
+								{/each}
+							</ul>
+							<div
+								class="mt-auto flex items-baseline justify-between border-t border-dashed border-thermal/40 pt-5"
+							>
+								<span class="font-grotesk text-sm font-bold tracking-wide">TOTAL / MO</span>
+								<span class="text-3xl font-semibold">$<span data-m="total">{total}</span></span>
+							</div>
+							<a
+								href={resolve('/login')}
+								class={[
+									'mt-6 inline-flex min-h-12 items-center justify-center font-grotesk text-[15px] font-bold tracking-wide uppercase transition-colors',
+									name === 'Pro'
+										? 'bg-stamp text-paper hover:bg-stamp-deep'
+										: 'border-2 border-thermal hover:bg-thermal hover:text-paper'
+								]}
+							>
+								{cta}
+							</a>
+						</div>
+					{/each}
+				</div>
 			</div>
-			<p class="mt-5 text-sm text-muted">Prices adjust by country.</p>
 		</section>
 
-		<section class="grid gap-10 pb-24 lg:grid-cols-12 lg:gap-16 lg:pb-32">
-			<h2 class="headline text-5xl lg:col-span-4" data-reveal>Questions, answered.</h2>
-			<div class="lg:col-span-8" data-reveal><Faq items={faqs} /></div>
+		<section id="faq" class="scroll-mt-16 border-t-2 border-thermal">
+			<div
+				class="mx-auto grid max-w-[1240px] gap-10 px-5 py-24 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-32"
+			>
+				<h2 class="receipt-display text-[clamp(2.75rem,6vw,4.5rem)] lg:col-span-4">
+					Questions before you ring up.
+				</h2>
+				<div class="lg:col-span-8"><Faq items={faqs} /></div>
+			</div>
 		</section>
 
-		<section
-			class="mb-24 rounded-panel border border-line bg-surface px-6 py-20 text-center sm:py-28"
-			data-reveal
-		>
-			<h2 class="headline text-[clamp(2.75rem,7vw,5rem)]">
-				Turn followers into <em>customers.</em>
-			</h2>
-			<Button href={resolve('/login')} class="mt-9 min-h-13 px-7">Start for free</Button>
+		<section class="bg-stamp text-paper" data-dark>
+			<div
+				data-m="close"
+				class="mx-auto flex min-h-[70svh] max-w-[1240px] flex-col justify-center px-5 py-24 sm:px-8"
+			>
+				<h2 class="receipt-display text-[clamp(3.5rem,11vw,6rem)]">
+					Claim clink.to/<wbr />yourname
+				</h2>
+				<p class="mt-6 max-w-[44ch] text-lg leading-relaxed text-paper/85">
+					Pick a name, add your first product, and paste the link in your bio tonight.
+				</p>
+				<div class="close-form mt-10 max-w-[560px]"><ClaimForm /></div>
+			</div>
 		</section>
-	</div>
-</main>
+	</main>
 
-<SiteFooter links={[...navLinks]} />
+	<SiteFooter links={[...navLinks]} />
+</div>
+
+<style>
+	.landing :global(::selection) {
+		background: var(--color-stamp);
+		color: var(--color-paper);
+	}
+
+	.receipt {
+		filter: drop-shadow(0 22px 28px rgb(28 27 25 / 0.18));
+	}
+
+	.stamp {
+		position: absolute;
+		right: 1.5rem;
+		bottom: 1.6rem;
+		padding: 0.15em 0.4em;
+		border: 4px solid var(--color-stamp);
+		border-radius: 6px;
+		color: var(--color-stamp);
+		font-family: var(--font-grotesk);
+		font-stretch: 62%;
+		font-weight: 900;
+		font-size: 3.25rem;
+		line-height: 1;
+		text-transform: uppercase;
+		transform: rotate(-9deg);
+		mix-blend-mode: multiply;
+	}
+
+	/* On the red close, the button turns ink so it stays visible. */
+	.close-form :global(button) {
+		background: var(--color-thermal);
+	}
+
+	.close-form :global(button:hover) {
+		background: #000;
+	}
+</style>

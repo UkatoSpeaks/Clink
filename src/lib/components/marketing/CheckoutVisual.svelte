@@ -27,7 +27,7 @@
 			<span
 				class={[
 					'flex-1 rounded-full border py-1.5 text-center text-[13px] font-medium',
-					i === 0 ? 'border-accent bg-accent-soft text-accent' : 'border-line text-secondary'
+					i === 0 ? 'border-stamp bg-stamp text-paper' : 'border-line text-secondary'
 				]}
 			>
 				{currency}
@@ -36,7 +36,7 @@
 	</div>
 	<div class="mt-5 flex items-baseline justify-between border-t border-divider pt-5">
 		<span class="text-secondary">Total</span>
-		<span class="font-display text-3xl font-semibold tracking-tight">$18.00</span>
+		<span class="font-mono text-3xl font-semibold tracking-tight">$18.00</span>
 	</div>
 	<p class="mt-5 rounded-full bg-ink py-3.5 text-center text-[15px] font-medium text-canvas">
 		Pay with Apple Pay

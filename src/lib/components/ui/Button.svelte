@@ -28,7 +28,7 @@
 	};
 
 	const classes = $derived(
-		`inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 text-[15px] font-medium whitespace-nowrap transition-colors ${variants[variant]} ${className}`
+		`inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 text-[15px] font-medium whitespace-nowrap transition-[background-color,border-color,transform] duration-150 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] ${variants[variant]} ${className}`
 	);
 </script>
 
