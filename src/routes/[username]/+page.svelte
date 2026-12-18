@@ -14,5 +14,5 @@
 </svelte:head>
 
 <main class="mx-auto max-w-[420px]">
-	<BioPage {...data} />
+	<BioPage {...data} trackClicks />
 </main>

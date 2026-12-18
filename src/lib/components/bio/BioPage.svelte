@@ -14,9 +14,14 @@
 			'username' | 'displayName' | 'bio' | 'whatsappNumber' | 'currency' | 'socials'
 		>;
 		blocks: Block[];
+		/** Sends taps through the click counter. Only the real public page counts clicks. */
+		trackClicks?: boolean;
 	};
 
-	let { profile, blocks }: Props = $props();
+	let { profile, blocks, trackClicks = false }: Props = $props();
+
+	const href = (block: Block, direct: string | null) =>
+		trackClicks && direct ? resolve('/api/track/[blockId]', { blockId: block.id }) : direct;
 
 	const name = $derived(profile.displayName ?? profile.username);
 	const initials = $derived(
@@ -66,6 +71,7 @@
 						product={block}
 						currency={profile.currency}
 						{layout}
+						href={href(block, block.url)}
 						badge={block.isBestseller ? 'Bestseller' : undefined}
 					/>
 				{:else if block.type === 'whatsapp' && profile.whatsappNumber}
@@ -73,9 +79,10 @@
 						number={profile.whatsappNumber}
 						message={block.description ?? ''}
 						label={block.title ?? 'Ask on WhatsApp'}
+						href={trackClicks ? href(block, profile.whatsappNumber) : undefined}
 					/>
 				{:else if block.type === 'link' && block.url}
-					<LinkRow title={block.title} url={block.url} />
+					<LinkRow title={block.title} url={href(block, block.url)} />
 				{/if}
 			</div>
 		{/each}

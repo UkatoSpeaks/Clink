@@ -10,9 +10,11 @@
 		currency: string;
 		layout: 'featured' | 'grid' | 'row';
 		badge?: string;
+		/** Where tapping goes. Defaults to the product's own link. */
+		href?: string | null;
 	};
 
-	let { product, currency, layout, badge }: Props = $props();
+	let { product, currency, layout, badge, href = product.url }: Props = $props();
 
 	const price = $derived(product.price === null ? null : formatPrice(product.price, currency));
 </script>
@@ -50,14 +52,14 @@
 			{#if product.description}
 				<p class="mt-1 text-sm text-muted">{product.description}</p>
 			{/if}
-			<Button href={product.url} rel="external" class="mt-4 w-full">
+			<Button {href} rel="external" class="mt-4 w-full">
 				Buy now<span class="sr-only">: {product.title}</span>
 			</Button>
 		</div>
 	</article>
 {:else}
 	<a
-		href={product.url}
+		{href}
 		rel="external"
 		class={[
 			'h-full overflow-hidden rounded-2xl border border-line bg-surface transition-colors hover:border-muted',
